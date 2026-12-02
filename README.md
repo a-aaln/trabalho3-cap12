@@ -29,7 +29,6 @@ Requer `gcc` e `make`.
 | `tests/` | Testes e casos de teste |
 
 ## Integrantes
-| |
 |---|
 | Alan Gomes Dias Filho |
 | Clebson Morais da Silva |
