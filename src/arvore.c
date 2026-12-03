@@ -1,11 +1,10 @@
 
-
 #include "huffman.h"
 
 #include <limits.h>
 #include <stdlib.h>
 
-// Cria um novo nó da árvore
+// Cria um novo nó e inicializa seus filhos como nulos.
 No *criar_no(unsigned char caractere, unsigned int frequencia)
 {
     No *novo = malloc(sizeof(No));
@@ -22,7 +21,7 @@ No *criar_no(unsigned char caractere, unsigned int frequencia)
     return novo;
 }
 
-// Libera todos os nós que ainda estão no heap
+// Remove e libera todos os nós que ainda estão no heap.
 static void liberar_nos_heap(Heap *heap)
 {
     if (heap == NULL) {
@@ -38,7 +37,7 @@ static void liberar_nos_heap(Heap *heap)
     liberar_heap(heap);
 }
 
-// Constrói a árvore de Huffman
+// Constrói a árvore a partir das frequências dos caracteres.
 No *construir_arvore_huffman(
     const unsigned int frequencias[NUM_CARACTERES])
 {
@@ -52,7 +51,7 @@ No *construir_arvore_huffman(
         return NULL;
     }
 
-    // Cria um nó para cada caractere existente
+    // Cada caractere presente recebe um nó inicial.
     for (int i = 0; i < NUM_CARACTERES; i++) {
         if (frequencias[i] > 0) {
             No *novo = criar_no(
@@ -69,11 +68,11 @@ No *construir_arvore_huffman(
         }
     }
 
-    // Combina os dois nós de menor frequência
+    // Combina os dois nós de menor frequência até formar a árvore.
     while (1) {
         No *esquerda = remover_minimo(heap);
 
-        // Nenhum caractere foi encontrado
+        // Nenhum caractere foi encontrado.
         if (esquerda == NULL) {
             liberar_heap(heap);
             return NULL;
@@ -81,13 +80,13 @@ No *construir_arvore_huffman(
 
         No *direita = remover_minimo(heap);
 
-        // Restou apenas um nó: ele será a raiz
+        // Se não existe um segundo nó, o primeiro é a raiz da árvore.
         if (direita == NULL) {
             liberar_heap(heap);
             return esquerda;
         }
 
-        // Verifica se a soma das frequências ultrapassa o limite
+        // Evita que a soma das frequências ultrapasse o limite do tipo.
         if (esquerda->frequencia > UINT_MAX - direita->frequencia) {
             liberar_arvore(esquerda);
             liberar_arvore(direita);
@@ -95,7 +94,7 @@ No *construir_arvore_huffman(
             return NULL;
         }
 
-        // Cria o nó pai
+        // Cria um nó interno que reúne os dois nós removidos.
         No *pai = criar_no(
             '\0',
             esquerda->frequencia + direita->frequencia
@@ -111,11 +110,12 @@ No *construir_arvore_huffman(
         pai->esquerda = esquerda;
         pai->direita = direita;
 
+        // O novo nó volta ao heap para participar das próximas combinações.
         inserir_heap(heap, pai);
     }
 }
 
-// Libera a árvore recursivamente
+// Libera todos os nós da árvore, começando pelos filhos.
 void liberar_arvore(No *raiz)
 {
     if (raiz == NULL) {

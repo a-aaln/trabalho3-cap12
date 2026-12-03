@@ -1,0 +1,6 @@
+# Executáveis gerados pelo Makefile
+/huffman
+/testes
+
+# Arquivos objeto
+*.o

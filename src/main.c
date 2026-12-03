@@ -5,11 +5,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Obtém o texto pelos argumentos ou pela entrada do usuário.
 static char *obter_texto(int argc, char *argv[])
 {
     if (argc > 1) {
         size_t tamanho = 0;
 
+        // Calcula o tamanho considerando os espaços entre os argumentos.
         for (int i = 1; i < argc; i++) {
             tamanho += strlen(argv[i]);
 
@@ -26,6 +28,7 @@ static char *obter_texto(int argc, char *argv[])
 
         texto[0] = '\0';
 
+        // Junta os argumentos em uma única sequência de texto.
         for (int i = 1; i < argc; i++) {
             strcat(texto, argv[i]);
 
@@ -48,6 +51,7 @@ static char *obter_texto(int argc, char *argv[])
         return NULL;
     }
 
+    // Remove a quebra de linha adicionada pela entrada.
     texto[strcspn(texto, "\r\n")] = '\0';
 
     return texto;
@@ -71,8 +75,10 @@ int main(int argc, char *argv[])
     unsigned int frequencias[NUM_CARACTERES];
     char codigos[NUM_CARACTERES][MAX_CODIGO];
 
+    // Etapa 1: conta as ocorrências de cada caractere.
     contar_frequencias(texto, frequencias);
 
+    // Etapa 2: constrói a árvore com base nas frequências.
     No *raiz = construir_arvore_huffman(frequencias);
 
     if (raiz == NULL) {
@@ -81,8 +87,10 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    // Etapa 3: gera os códigos binários a partir da árvore.
     gerar_codigos(raiz, codigos);
 
+    // Etapa 4: substitui os caracteres pelos códigos correspondentes.
     char *texto_codificado = codificar_texto(texto, codigos);
 
     if (texto_codificado == NULL) {
@@ -92,6 +100,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    // Etapa 5: tenta recuperar o texto original.
     char *texto_decodificado = decodificar_texto(raiz, texto_codificado);
 
     printf("\nTexto original: %s\n", texto);
@@ -114,18 +123,23 @@ int main(int argc, char *argv[])
     printf("\nTexto codificado: %s\n", texto_codificado);
     printf("Custo: %zu bits\n", calcular_custo_bits(texto, codigos));
 
-    if (texto_decodificado != NULL) {
+    int resultado = EXIT_SUCCESS;
+
+    // Compara o texto recuperado com o texto original.
+    if (texto_decodificado != NULL &&
+        strcmp(texto, texto_decodificado) == 0) {
         printf("Texto decodificado: %s\n", texto_decodificado);
-        printf("Verificação: %s\n",
-               strcmp(texto, texto_decodificado) == 0 ? "correta" : "falhou");
+        printf("Verificação: correta\n");
     } else {
-        printf("Não foi possível decodificar o texto.\n");
+        printf("Não foi possível recuperar corretamente o texto original.\n");
+        resultado = EXIT_FAILURE;
     }
 
+    // Libera a memória alocada durante a execução.
     free(texto_decodificado);
     free(texto_codificado);
     liberar_arvore(raiz);
     free(texto);
 
-    return EXIT_SUCCESS;
+    return resultado;
 }
